@@ -1,4 +1,57 @@
-> **Ovia Inc fork — modification reference.** We maintain this fork of [google/agents-cli](https://github.com/google/agents-cli). **Modifications by Ovia Inc:** this reference note, added November 2026 as part of the collection-wide documentation pass; the expanded Ovia README treatment (Ovia section, story, topics and description) follows in the daily improvement queue. Upstream code and content are otherwise unchanged from the fork point, except where a later commit in this repository says so. Upstream credit: google. Licence: Apache-2.0 (see LICENSE where present).
+# Ovia Inc — agents-cli (fork of Google agents-cli)
+
+![Ovia Inc — Architecture diagram from the upstream agents-cli project, showing the Google Cloud agent stack the CLI builds on](docs/src/assets/architecture.png)
+
+We maintain this fork of [google/agents-cli](https://github.com/google/agents-cli), the CLI and skills that turn a coding assistant into an expert at creating, evaluating, and deploying AI agents on Google Cloud. Upstream credit: Google. Licence: Apache-2.0 — see the `LICENSE` file in this repository, preserved as found.
+
+**Our main site:** https://oviainc.github.io/ai-services/
+
+**Upstream documentation:** https://google.github.io/agents-cli/
+
+## What this is
+
+`agents-cli` gives a coding agent the commands and skills to build, scale, govern, and optimize agents on the Gemini Enterprise Agent Platform, working with the Agent Development Kit (ADK). The snapshot held in this fork carries seven skills — workflow, ADK code, scaffold, eval, deploy, publish, and observability — and commands that cover the full lifecycle: `setup`, `scaffold`, `eval run`, `deploy`, and `publish gemini-enterprise`, plus infrastructure and data-ingestion commands for retrieval projects. Local development can run with an AI Studio key; deployment and cloud features need a Google Cloud project. Prerequisites, install steps, the full command table, and the FAQ are in the upstream README below.
+
+## Story
+
+Google created agents-cli as a tool for coding agents rather than as a coding agent: a distribution of skills and commands that teach an assistant the ADK way of scaffolding, evaluating, deploying, and observing agents on Google Cloud. The upstream project opened in April 2026, and we forked the project into the Oviainc collection on April 27, 2026, at a snapshot whose latest upstream commit is dated April 22, 2026.
+
+The fork sits in our collection as part of the agent-harness group we evaluate side by side — alongside harnesses for parallel coding agents, always-on coworkers, and long-running autonomous work. What we evaluate here is the lifecycle discipline: how the scaffold skill structures a new agent project, how the eval skill scores agents with metrics, evalsets, and trajectory scoring before deployment counts as done, how the deploy and publish skills carry an agent onto managed Google Cloud targets, and how the observability skill closes the loop with traces and logging.
+
+Where the project fits our work:
+
+- **AI agents** — this is the core fit. Agent services need a repeatable path from a first prototype to a deployed, governed agent, and agents-cli is a complete, opinionated version of that path built by the platform vendor.
+- **Context engineering** — the skills are context packages in the purest sense: curated instructions, API knowledge, and workflow rules, loaded into a coding agent at the moment of need. Studying how upstream packages that knowledge sharpens how we package context for agent work of our own.
+- **Business intelligence and data** — the datastore and data-ingestion commands, and the evaluation datasets behind the eval skill, tie agent quality to data quality, which is where agent projects and data projects meet.
+- **Virtual production** — the fit here is discipline rather than subject matter: staged pipelines, evaluation gates before release, and observability after release are the same habits production work runs on, applied to agents.
+
+## Modifications by Ovia Inc
+
+Documentation only. Upstream code and content are unchanged from the fork point, except for documentation notes added in November 2026: a modification reference on November 4, 2026, replaced by this expanded treatment (Ovia section, story, and picture) on November 6, 2026. Where a later commit in this repository says otherwise, that commit governs.
+
+## Sync status
+
+This fork carries documentation commits of our own on top of the April 2026 snapshot, and upstream has moved on since the fork point — new commands, a fuller eval toolset, and updated documentation. No sync has been applied on this pass: an upstream merge would rewrite the README and the command surface together, and that decision deserves a deliberate review rather than an automatic merge. The upstream README below is the fork-point version, preserved as received.
+
+## Related repositories
+
+- [ai-services](https://github.com/Oviainc/ai-services) — our flagship site: AI agents, machine learning in production, and AI products for business
+- [OpenDots-Ovia-Inc](https://github.com/Oviainc/OpenDots-Ovia-Inc) — always-on AI coworkers across text, calls, and chat
+- [orca-ovia-inc](https://github.com/Oviainc/orca-ovia-inc) — a development environment for fleets of parallel coding agents
+- [ZCode-ovia-inc](https://github.com/Oviainc/ZCode-ovia-inc) — a coding agent harness in the same evaluation group
+- [hermes-agent-ovia-inc](https://github.com/Oviainc/hermes-agent-ovia-inc) — a long-running agent harness evaluated alongside this fork
+
+## Working with us
+
+Start from our site: https://oviainc.github.io/ai-services/ — the contact form there is the fastest way to reach us.
+
+## Licence
+
+Apache License 2.0 (Apache-2.0) — see the `LICENSE` file in this repository. The licence is preserved as found, and upstream copyright and credit remain with Google and the upstream contributors.
+
+---
+
+Ovia Inc — Artificial Intelligence & Context Engineering. Based in Canada, working wherever the work is.
 
 ---
 
