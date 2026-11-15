@@ -12,21 +12,23 @@ description: >
 metadata:
   author: Google
   license: Apache-2.0
-  version: 0.1.1
+  version: 1.14.0
   requires:
     bins:
       - agents-cli
     install: "uv tool install google-agents-cli"
 ---
 
-# ADK Development Workflow & Guidelines
+# Agent Development Workflow & Guidelines
 
-> **STOP — Do NOT write code yet.** If no project exists, scaffold first with `agents-cli scaffold create <name>`. If the user already has code, use `agents-cli scaffold enhance .` to add the agents-cli structure. Run `agents-cli info` to check if a project already exists. Skipping this leads to missing eval boilerplate, CI/CD config, and project conventions.
+**agents-cli** is a CLI and skills toolkit for building, evaluating, and deploying agents on Google Cloud. It works with any coding agent — Antigravity CLI, Claude Code, Codex, or others — and with the agent framework of your choice (the [Agent Development Kit (ADK)](https://adk.dev/) by default). Install with `uvx google-agents-cli setup`.
 
-**agents-cli** is a CLI and skills toolkit for building, evaluating, and deploying agents on Google Cloud using the [Agent Development Kit (ADK)](https://adk.dev/). It works with any coding agent — Gemini CLI, Claude Code, Codex, or others. Install with `uvx google-agents-cli setup`.
+> **Before writing agent code, make sure a scaffolded project exists (see Phase 2).** Skipping scaffolding loses eval boilerplate, CI/CD config, and project conventions.
 
-> Requires: google-agents-cli ~= 0.1.1
-> If version is behind, run: uv tool install "google-agents-cli~=0.1.1"
+
+> Requires: google-agents-cli ~= 1.14.0
+> If version is behind, run: uv tool install "google-agents-cli~=1.14.0"
+
 > Check version: agents-cli info
 > [Install uv](https://docs.astral.sh/uv/getting-started/installation/index.md) first if needed.
 
@@ -36,13 +38,13 @@ Re-read the relevant skill **before** each phase — not after you've already st
 
 | Phase | Skill | When to load |
 |-------|-------|--------------|
-| 0 — Understand | — | No skill needed — read `DESIGN_SPEC.md` or clarify goals with the user |
-| 1 — Study samples | — | Check Notable Samples table below — clone and study matching samples before scaffolding |
+| 0 — Understand | — | No skill needed — read `.agents-cli-spec.md` if present, else clarify goals with the user |
+| 1 — Study recipes | `/google-agents-cli-adk-code` | **Load it during design**, before scaffolding. Python: the `references/recipes.md` topic index maps a need to the recipe that implements it. Go: the upstream [examples/](https://github.com/google/adk-go/tree/main/examples) are the equivalent. Yes, load this early. |
 | 2 — Scaffold | `/google-agents-cli-scaffold` | Before creating or enhancing a project |
 | 3 — Build | `/google-agents-cli-adk-code` | Before writing agent code — API patterns, tools, callbacks, state |
-| 4 — Evaluate | `/google-agents-cli-eval` | Before running any eval — evalset schema, metrics, eval-fix loop |
+| 4 — Evaluate | `/google-agents-cli-eval` | Before running any eval — dataset schema, metrics, eval-fix loop |
 | 5 — Deploy | `/google-agents-cli-deploy` | Before deploying — target selection, troubleshooting 403/timeouts |
-| 6 — Publish | `/google-agents-cli-publish` | After deploying, if registering with Gemini Enterprise (optional) |
+| 6 — Publish | `/google-agents-cli-publish` | After deploying, if registering with Gemini (optional) |
 | 7 — Observe | `/google-agents-cli-observability` | After deploying — traces, logging, monitoring setup |
 
 ---
@@ -60,28 +62,21 @@ Install `uv` following the [official installation guide](https://docs.astral.sh/
 
 ### Product name mapping
 
-The platform formerly known as "Vertex AI" is now **Gemini Enterprise Agent Platform** (short: **Agent Platform**). Users may refer to products by different names. Map them to the correct CLI values:
-
-| User may say | CLI value |
-|-------------|-----------|
-| Agent Engine, Vertex AI Agent Engine, Agent Runtime | `--deployment-target agent_runtime` |
-| Vertex AI Search, Agent Search | `--datastore agent_platform_search` |
-| Vertex AI Vector Search, Vector Search | `--datastore agent_platform_vector_search` |
-| Agent Engine sessions, Agent Platform Sessions | `--session-type agent_platform_sessions` |
-
-The `vertexai` Python SDK package name is unchanged.
+Users name products inconsistently (Vertex AI or Agent Platform → Gemini platform, Agent Engine or Agent Runtime → Agent Runtime in Gemini platform, etc.). Map user terms to CLI values using `references/terminology.md`.
 
 ---
 
 ## Phase 0: Understand
 
-Before writing or scaffolding anything, understand what you're building.
+Before writing or scaffolding anything, understand what you're building — through a **design dialogue**, not a checklist. Load `references/brainstorming.md` and follow it: ask **one question at a time**, propose 2–3 architecture approaches for non-trivial agents, and validate the design before any scaffolding.
 
-If `DESIGN_SPEC.md` already exists, read it — it is your primary source of truth. Otherwise:
+If `.agents-cli-spec.md` exists in the current directory, read it — it is your primary source of truth. Otherwise:
 
-Do NOT proceed to planning, scaffolding, or coding. Ask the user the questions below and wait for their answers. You MUST have the user's answers before moving on. Do not assume, research, or fill in the blanks yourself. The user's intent drives everything — skipping this step leads to wasted work.
+Do NOT proceed to planning, scaffolding, or coding until the user approves the spec. Do not assume, research, or fill in the blanks yourself — the user's intent drives everything.
 
-**Always ask:**
+**Scale the ceremony to complexity:** a trivial agent (single tool, fixed persona) needs only a couple of questions, a 2–3 sentence spec, and one approval; a complex agent (multi-agent, RAG, external APIs/auth, safety-critical) gets the full treatment in `references/brainstorming.md`.
+
+**Topics to cover** (one question at a time, adapting to the user — see the playbook):
 
 1. **What problem will the agent solve?** — Core purpose and capabilities
 2. **External APIs or data sources needed?** — Tools, integrations, auth requirements
@@ -90,85 +85,58 @@ Do NOT proceed to planning, scaffolding, or coding. Ask the user the questions b
 
 **Ask based on context:**
 
-- If **retrieval or search over data** mentioned (RAG, semantic search, vector search, embeddings, similarity search, data ingestion) → **Datastore?** Options: `agent_platform_vector_search` (embeddings, similarity search) or `agent_platform_search` (document search, search engine).
-- If agent should be **available to other agents** → **A2A protocol?** Enables the agent as an A2A-compatible service.
+- If the agent needs a **capability the scaffold doesn't ship** — retrieval over your data, sandboxed code execution, memory across sessions, OAuth consent, safety guardrails, event-driven triggers — that capability comes from a **clone-and-study recipe**, not a scaffold flag. Look the need up in the topic index in `/google-agents-cli-adk-code` → `references/recipes.md` and study the matching recipe in Phase 1.
+- If the agent is a **live or voice agent** (Live API, spoken conversation, barge-in, telephony) → load `/google-agents-cli-adk-code` (`references/adk-python-live.md`) **before writing the spec**. Live rules out A2A, the Gemini app, and the default model.
+- If agent should be **available to other agents** → **A2A protocol** is built into every Python agent scaffolded by agents-cli; no separate choice needed — just scaffold normally.
 - If **full deployment** chosen → **CI/CD runner?** GitHub Actions (default) or Google Cloud Build?
-- If agent should **remember user preferences or facts across sessions** → **Memory Bank?** Long-term memory across conversations. See `/google-agents-cli-adk-code`.
-- If **Cloud Run** or **GKE** chosen → **Session storage?** In-memory (default), Cloud SQL (persistent), or Agent Platform Sessions (managed).
+- If agent should **remember user preferences or facts across sessions** → long-term memory across conversations. Load `/google-agents-cli-adk-code` — it has both the recipe (in `references/recipes.md`) and the ADK memory API details.
+- If **Cloud Run** or **GKE** chosen → **Session storage?** In-memory (default), Cloud SQL (persistent), or Sessions in Gemini platform (managed).
 - If **deployment with CI/CD** chosen → **Git repository?** Does one already exist, or should one be created? If creating, public or private?
 
-Once you have the user's answers, write a `DESIGN_SPEC.md` with the user's approval. See `/google-agents-cli-scaffold` for how these choices map to CLI flags. At minimum include these sections — expand with more detail if the user wants a thorough spec:
-
-```markdown
-# DESIGN_SPEC.md
-
-## Overview
-Describe the agent's purpose and how it works.
-
-## Example Use Cases
-Concrete examples with expected inputs and outputs.
-
-## Tools Required
-Each tool with its purpose, API details, and authentication needs.
-
-## Constraints & Safety Rules
-Specific rules — not just generic statements.
-
-## Success Criteria
-Measurable outcomes for evaluation.
-
-## Reference Samples
-Check the Notable Samples in Phase 1 — list any that match this use case.
-```
-
-Optional sections for more detailed specs: **Edge Cases to Handle**, **Architecture & Sub-Agents**, **Data Sources & Auth**, **Non-Functional Requirements**.
+Once the design is agreed, write the spec to `.agents-cli-spec.md` using the template in `references/spec-template.md`, self-review it, then get the user's approval. See `/google-agents-cli-scaffold` for how these choices map to CLI flags.
 
 Once you have a clear understanding, proceed to **Phase 1**.
 
-## Phase 1: Study Reference Samples
+## Phase 1: Study Reference Recipes
 
-Ask yourself: is there a sample that can help me design this and cut time? Scan the keywords below. Multiple samples can match — clone and study all that are relevant.
+> **Trigger.** If the request involves any of: searching your
+> own documents · running shell or Python code on a user's behalf · a sandboxed or isolated per-user
+> environment · loading skills the agent picks up at runtime · work that spans days, resumes, or runs
+> unattended · remembering across conversations · approving a risky action before it executes ·
+> blocking harmful content or moderating what agents say · acting with a user's own API keys or
+> credentials · OAuth consent to reach a user's own data · delegating to sub-agents with isolated
+> context · speaking A2A to other agents · reacting to events or a schedule · researching a topic
+> online and reporting it with citations · generating images or video · monitoring a deployed
+> agent's quality from its production traces · talking to the agent by voice in real time — then a recipe already
+> implements it. Look it up **before you commit to an implementation.**
+>
+> This list covers the same capabilities as the topic index in `/google-agents-cli-adk-code` → `references/recipes.md`. If you extend one, extend the other.
 
-```bash
-# Clone a sample to study — read the key files, understand the patterns, then apply
-# them to your own scaffolded project. Do NOT use `adk@<sample>` scaffolding.
-git clone --filter=tree:0 --sparse https://github.com/google/adk-samples /tmp/adk-samples 2>/dev/null; \
-cd /tmp/adk-samples && git sparse-checkout add python/agents/<sample-name>
-```
+**Load `/google-agents-cli-adk-code` now**.Load it even though nothing is scaffolded and you are not writing code yet; "wrong phase for the code skill" is the rationalisation that makes agents skip this step, and that skill's *Prerequisites for writing code* does not apply to you.
 
-- **`ambient-expense-agent`** — Agent that runs on a schedule or reacts to events, with no interactive user.
-  Keywords: scheduled, cron, daily, pubsub, event-driven, alerts, email, ambient
-  Key files: `expense_agent/fast_api_app.py`, `expense_agent/agent.py`, `expense_agent/config.py`, `terraform/`
-- **`adk-ae-oauth`** — Agent with OAuth 2.0 user consent, deployed to Agent Runtime with Gemini Enterprise.
-  Keywords: OAuth, authentication, user consent, Google Drive, Agent Runtime, Gemini Enterprise
-  Key files: `README.md`, `adk_ae_oauth/tools.py`, `adk_ae_oauth/auths.py`
-- **`genmedia-for-commerce`** — Full-stack agent with React UI, MCP tools, media/image handling, and Gemini Enterprise registration.
-  Keywords: MCP, media, video generation, Veo, virtual try-on, retail, full-stack, React, Gemini Enterprise
-  Key files: `genmedia4commerce/agent.py`, `genmedia4commerce/agent_utils.py`, `genmedia4commerce/fast_api_app.py`
-- **`deep-search`** — Research agent that iterates until quality is met, with source citations.
-  Keywords: research, citations, iterative, grounding, multi-agent, human-in-the-loop, web search, report
-  Key files: `app/agent.py`, `app/config.py`
-- **`safety-plugins`** — Reusable safety guardrails that plug into any agent runner.
-  Keywords: safety, guardrails, model armor, filters
-  Key files: `safety_plugins/plugins/model_armor.py`, `safety_plugins/plugins/agent_as_a_judge.py`, `safety_plugins/main.py`
-- **`data-science`** — Agent that executes code in a managed sandbox for data analysis.
-  Keywords: SQL, BigQuery, code execution, sandbox
-  Key files: `data_science/sub_agents/analytics/agent.py`
-- **`memory-bank`** — Conversational agent with cross-session memory via Memory Bank (Cloud Run and Agent Runtime).
-  Keywords: memory, cross-session, recall, context, remember, Memory Bank
-  Key files: `app/agent.py`, `app/agent_runtime_app.py`, `app/fast_api_app.py`
+Look up each capability the design calls for. **ADK Python:** the **topic index** in
+`references/recipes.md` maps needs (retrieval, sandboxed execution, memory, approval gates,
+guardrails, per-user credentials, scheduling) to the recipe that teaches them and shows how to
+clone one. **ADK Go:** there is no references catalog — read `references/adk-go.md` for the API and
+the upstream [`examples/`](https://github.com/google/adk-go/tree/main/examples).
 
-If no sample matches, proceed to Phase 2. But first — are you sure? Re-read the user's request and compare it against the keywords above. Skipping a matching sample means rebuilding patterns that already exist.
+Multiple recipes can match — clone and study all that are relevant, starting with each one's `AGENTS.md`.
 
-> **IMPORTANT — Exit criteria:** After studying a sample, ask yourself: can I apply anything from this sample to help me deliver the design? Note what you'll reuse before moving on. Do NOT proceed until you've answered this.
+If no recipe matches, proceed to Phase 2. But first — are you sure? Re-read the user's request and re-check the topic index for your language. Skipping a matching recipe means rebuilding patterns that already exist, usually worse.
 
-> **This list is useful at any phase** — revisit it when you hit deployment, publishing, or infrastructure questions. A sample's Terraform or registration pattern may be exactly what you need later.
+> **IMPORTANT — Exit criteria:** After studying a recipe, ask yourself: can I apply anything from it to help me deliver the design? Note what you'll reuse before moving on. Do NOT proceed until you've answered this.
+
+> **This catalog is useful at any phase** — revisit it when you hit deployment, publishing, or infrastructure questions. A recipe's Terraform or registration pattern may be exactly what you need later.
 
 ## Phase 2: Scaffold (if needed)
 
-Use `/google-agents-cli-scaffold` to create a new project or import an existing one into the agents-cli format (adding deployment, CI/CD, infrastructure). It covers architecture choices (deployment target, agent type, session storage) and project creation or enhancement.
+First check whether a project already exists: run `agents-cli info` from the project root. If one was already created or enhanced by agents-cli, skip this phase.
 
-Skip this phase if the project was already created or enhanced by agents-cli — run `agents-cli info` from the project root to check.
+Otherwise, scaffold **before writing any code**:
+- **No project yet** → `agents-cli scaffold create <name> --agent <template> --deployment-target <target>`
+- **Existing code to import** → `agents-cli scaffold enhance .` (adds the agents-cli structure)
+
+Use `/google-agents-cli-scaffold` for the full workflow — it covers architecture choices (deployment target, agent type, session storage) and project creation or enhancement.
 
 ## Phase 3: Build and Implement
 
@@ -182,40 +150,43 @@ If the user asks for interactive testing, suggest `agents-cli playground` — it
 
 For ADK API patterns and code examples, use `/google-agents-cli-adk-code`.
 
-> **NEVER write pytest tests that assert on LLM output content** (e.g., checking for keywords in responses, verifying persona, validating tone). LLM outputs are non-deterministic — these tests are flaky by nature and belong in eval, not pytest. Use `agents-cli run` for quick checks and `agents-cli eval run` for systematic validation.
+> **Smoke-test only here — do not write behavioral unit tests.** LLM output is non-deterministic; behavioral checks belong in eval (Phase 4), not in `pytest` or `go test`. Use `agents-cli run "prompt"` for quick checks.
 
-## Phase 3.5: Provision Datastore (RAG projects only)
+### Provision recipe infrastructure (if you adapted one)
 
-For `agentic_rag` projects, provision the datastore before testing: `agents-cli infra datastore`, then `agents-cli data-ingestion`. Use `infra datastore` — **not** `infra single-project` (same datastore provisioning but faster, skips unrelated Terraform).
+A recipe that needs backing infrastructure (a datastore, an index, a sandbox, a queue) ships its own
+provisioning: follow its `Makefile` (e.g. `make setup-infra`, `make data-ingestion`) and its
+`AGENTS.md` / `README.md`, adapting the recipe's `infra/terraform/` and `.env` into your project.
+`agents-cli` has no command for this.
 
 ## Phase 4: Evaluate
 
 **This is the most important phase.** Evaluation validates agent behavior end-to-end.
 
 **MANDATORY:** Activate `/google-agents-cli-eval` before running evaluation.
-It contains the evalset schema, config format, and critical gotchas. Do NOT skip this.
+It contains the dataset schema, config format, and critical gotchas. Do NOT skip this.
 
-**Do NOT skip this phase.** After building the agent, you MUST proceed to evaluation. Do NOT write pytest tests to validate agent behavior — that is what eval is for.
+**Do NOT skip this phase.** After building the agent, you MUST proceed to evaluation.
 
-**`uv run pytest` vs `agents-cli eval run` — know the difference:**
-- **`uv run pytest`** — Tests *code correctness*: imports work, functions return expected types, API contracts hold. Does NOT test whether the agent behaves well.
-- **`agents-cli eval run`** — Tests *agent behavior*: response quality, tool usage, persona consistency, safety compliance. This is what validates your agent actually works.
-- **`agents-cli run "prompt"`** — Quick one-off smoke test during development. Use this for fast iteration, not pytest.
+**Unit tests vs `agents-cli eval` — know the difference:**
+- **Unit tests** (`uv run pytest` for Python, `go test ./...` for Go) — Tests *code correctness*: imports work, functions return expected types, API contracts hold. Does NOT test whether the agent behaves well.
+- **`agents-cli eval`** — Tests *agent behavior*: response quality, tool usage, persona consistency, safety compliance. This is what validates your agent actually works.
+- **`agents-cli run "prompt"`** — Quick one-off smoke test during development. If testing multiple prompts use the `--start-server` option to persist the local server, which reduces overhead for repeated calls and allows resuming local sessions via `--session-id`. Use this for fast iteration, not unit tests.
 
-**NEVER write pytest tests that check LLM response content** (e.g., asserting pirate keywords appear, checking if the agent mentions allergies). LLM outputs are non-deterministic. Use eval with LLM-as-judge criteria instead.
+**NEVER write unit tests that check LLM response content** (e.g., asserting pirate keywords appear, checking if the agent mentions allergies). LLM outputs are non-deterministic. Use eval with LLM-as-judge criteria instead.
 
 1. **Start small**: Begin with 1-2 sample eval cases, not a full suite
-2. Run evaluations: `agents-cli eval run`
+2. Run evaluations: `agents-cli eval run` (chains `generate` + `grade`). For debugging or custom trace locations, use the two-step form: `agents-cli eval generate` then `agents-cli eval grade`.
 3. Discuss results with the user
 4. Fix issues and iterate on the core cases first
 5. Only after core cases pass, add edge cases and new scenarios
-6. Repeat until quality thresholds are met
+6. Repeat until every case meets the bar you agreed with the user. Record that bar as `thresholds` in the eval config: `eval run` then ends with `RESULT: PASS` or `RESULT: FAIL (...)` and exits 1 on a miss or an errored case
 
 **Expect 5-10+ iterations here.**
 
 ## Phase 5: Deploy
 
-Once evaluation thresholds are met:
+Once the user agrees the eval scores are good enough:
 
 1. Check if the project has a deployment target configured — run `agents-cli info` to see current config
 2. If the project is a prototype (no deployment target), add deployment support first:
@@ -229,7 +200,7 @@ Once evaluation thresholds are met:
 
 ## Phase 6: Publish (optional)
 
-Not all agents require this — currently supporting Gemini Enterprise. See `/google-agents-cli-publish` for registration modes, flags, and troubleshooting.
+Not all agents require this — currently supporting registration with Gemini. See `/google-agents-cli-publish` for registration modes, flags, and troubleshooting.
 
 ## Phase 7: Observe
 
@@ -248,7 +219,8 @@ Agents routinely skip steps with plausible-sounding excuses. Recognize these and
 | "The user's request is clear enough, no need to clarify" | You're guessing at requirements. Phase 0 exists to confirm intent before scaffolding — even one question can prevent a full rework. |
 | "The agent responded correctly in `agents-cli run`, so eval isn't needed" | One prompt is not a test suite. Eval catches regressions, edge cases, and tool trajectory issues that a single run never will. |
 | "I'll use a newer/better model" | The scaffolded model was chosen deliberately. Changing it without being asked violates code preservation (Principle 1) and often breaks things — wrong location, deprecated version, or 404. Your training data is likely out of date — rely on the skills and the model listing command, not your knowledge of model names. |
-| "I can skip the scaffold and set up manually" | Manual setup misses eval boilerplate, CI/CD config, and `pyproject.toml` conventions. Use `agents-cli create` even for quick experiments. |
+| "I already know how to build this — sandbox, memory, approval gates" | You are about to reinvent a recipe, worse. These capabilities are already implemented and battle-tested in `/google-agents-cli-adk-code` → `references/recipes.md`; check the topic index and open the matching recipe's `AGENTS.md` before designing anything custom. |
+| "I can skip the scaffold and set up manually" | Manual setup misses eval boilerplate, CI/CD config, and project configuration manifest conventions. Use `agents-cli create` even for quick experiments. |
 
 ## Principle 1: Code Preservation & Isolation
 
@@ -276,7 +248,7 @@ Before finalizing any code replacement, verify the following:
   ```python
   root_agent = Agent(
       name="recipe_suggester",  # OK, related to new purpose
-      model="gemini-flash-latest",  # PRESERVED
+      model="gemini-3.8-flash",  # PRESERVED
       instruction="You are a recipe suggester."  # OK, the direct target
   )
   ```
@@ -285,16 +257,16 @@ Before finalizing any code replacement, verify the following:
 
 - **Model Selection — CRITICAL:**
   - **NEVER change the model unless explicitly asked.**
-  - When creating NEW agents (not modifying existing), use the latest Gemini model. List available models to pick the newest one:
+  - When creating NEW agents (not modifying existing), use the latest Gemini model. List what is available in the location your agent actually uses (`GOOGLE_CLOUD_LOCATION`; `global` by default) — not every model is served from every location:
     ```bash
-    # Use 'global' or any supported region (e.g. 'us-east1')
     uv run --with google-genai python -c "
     from google import genai
+    # Use your GOOGLE_CLOUD_LOCATION ('global', or a region such as 'us-east1')
     client = genai.Client(vertexai=True, location='global')
     for m in client.models.list(): print(m.name)
     "
     ```
-  - Do NOT use older models unless explicitly requested. For model docs, fetch `https://adk.dev/agents/models/google-gemini/index.md`. See also [stable model versions](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions).
+  - Do NOT use older models unless explicitly requested. For model docs, fetch `https://adk.dev/agents/models/google-gemini/index.md`. See also [stable model versions](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions) and [model endpoint locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations#google-models).
 
 - **Running Python Commands:**
   - Always use `uv` to execute Python commands (e.g., `uv run python script.py`)
@@ -317,7 +289,7 @@ Before finalizing any code replacement, verify the following:
 When something breaks, follow this sequence — don't skip steps or shotgun fixes:
 
 1. **Reproduce** — Run the exact command that failed. Save the full error output. If you can't reproduce it, you can't fix it.
-2. **Localize** — Narrow the cause: is it the agent code, a tool, the config, or the environment? Use `agents-cli run "prompt"` to isolate agent behavior from deployment issues.
+2. **Localize** — Narrow the cause: is it the agent code, a tool, the config, or the environment? Use `agents-cli run "prompt"` to isolate agent behavior from deployment issues. Add `-v` (`--verbose`) to print the full JSON event payloads — useful for inspecting tool calls, intermediate steps, and silent failures.
 3. **Fix one thing** — Change one variable at a time. If you change the instruction AND the tool AND the config simultaneously, you won't know what fixed it (or what broke something else).
 4. **Verify** — Rerun the exact reproduction command. Don't assume the fix worked.
 5. **Guard** — If it was a non-obvious bug, add an eval case to catch regressions.
@@ -341,73 +313,18 @@ When you need specific infrastructure files (Terraform, CI/CD, Dockerfile) but d
 
 | File | Contents |
 |------|----------|
-| `references/internals.md` | Underlying tools and commands that `agents-cli` wraps (adk, pytest, ruff, uvicorn) |
+| `references/internals.md` | Underlying tools and commands that `agents-cli` wraps, per language (Python: adk, uv, ruff; Go: adk-go, go, golangci-lint) |
+| `references/spec-template.md` | `.agents-cli-spec.md` template and optional sections |
+| `references/brainstorming.md` | Phase 0 design-dialogue playbook (one-at-a-time Q&A, approaches, gates) |
+| `references/terminology.md` | Product-name → CLI-value mapping |
+| `references/commands.md` | Per-phase `agents-cli` command index |
+| `references/extension.md` | Author an ad-hoc extension or adopt an existing one (override or add commands) |
 
 ## Development Commands
 
-### Setup & Skills
+Run `agents-cli --help` or `agents-cli <command> --help` for the authoritative flag list. A per-phase command index lives in `references/commands.md`; per-phase usage is in the phase sections above.
 
-| Command | Purpose |
-|---|---|
-| `agents-cli setup` | Install skills to coding agents |
-| `agents-cli setup --skip-auth` | Install skills, skip authentication step |
-| `agents-cli setup --dry-run` | Preview what setup would do without executing |
-| `agents-cli update` | Reinstall/update skills to latest version |
-
-### Scaffolding
-
-| Command | Purpose |
-|---|---|
-| `agents-cli scaffold create <name>` | Create a new project |
-| `agents-cli scaffold enhance .` | Add deployment / CI-CD to project |
-| `agents-cli scaffold upgrade` | Upgrade project to newer agents-cli version |
-
-### Development
-
-| Command | Purpose |
-|---|---|
-| `agents-cli playground` | Interactive local testing (ADK web playground) |
-| `agents-cli run "prompt"` | Run agent with a single prompt (non-interactive) |
-| `agents-cli lint` | Check code quality |
-| `agents-cli lint --fix` | Auto-fix linting issues |
-| `agents-cli lint --mypy` | Also run mypy type checking |
-| `agents-cli install` | Install project dependencies (uv sync) |
-
-### Evaluation
-
-| Command | Purpose |
-|---|---|
-| `agents-cli eval run` | Run evaluation against evalsets |
-| `agents-cli eval run --evalset F` | Run a specific evalset |
-| `agents-cli eval run --all` | Run all evalsets |
-| `agents-cli eval compare BASE CAND` | Compare two eval result files |
-
-### Deployment & Infrastructure
-
-| Command | Purpose |
-|---|---|
-| `agents-cli deploy` | Deploy to dev (requires human approval) |
-| `agents-cli infra single-project` | Provision single-project GCP infrastructure without CI/CD (Terraform, optional) |
-| `agents-cli infra cicd` | Set up CI/CD pipeline + staging/prod infrastructure |
-| `agents-cli publish gemini-enterprise` | Register agent with Gemini Enterprise |
-
-### Project Info
-
-| Command | Purpose |
-|---|---|
-| `agents-cli info` | Show CLI install path, skills location, and project config |
-
-Use `agents-cli info` to discover the **CLI install path** — this is where the CLI source code lives. Read files under that path to understand CLI internals, command implementations, or template logic. The command only shows project details when run inside a generated agent project (i.e., one with `[tool.agents-cli]` in `pyproject.toml`).
-
-### Authentication
-
-| Command | Purpose |
-|---|---|
-| `agents-cli login --interactive` | Authenticate with Google for ADK services (`-i` / `--interactive` is required for interactive browser-based authentication) |
-| `agents-cli login --status` | Show authentication status |
-
-> [!NOTE]
-> When using an API key to authenticate, the `login` command does not persist them automatically, it just aids in retrieving them and providing instructions on how they can be persisted. 
+To **override** a built-in command (e.g. wrap `deploy` with compliance checks) or **add a new one**, agents-cli has an extension system. To author an ad-hoc extension for this repo, or adopt an existing one, load `references/extension.md`.
 
 ---
 
@@ -418,15 +335,4 @@ Use `agents-cli info` to discover the **CLI install path** — this is where the
 > agents-cli setup --skip-auth
 > ```
 > Only do this when you suspect stale skills are causing problems.
-
----
-
-## Related Skills
-
-- `/google-agents-cli-scaffold` — Project creation, requirements gathering, and enhancement
-- `/google-agents-cli-adk-code` — ADK Python API quick reference and production sample agents
-- `/google-agents-cli-eval` — Evaluation methodology, evalset schema, and the eval-fix loop
-- `/google-agents-cli-deploy` — Deployment targets, CI/CD pipelines, and production workflows
-- `/google-agents-cli-publish` — Gemini Enterprise registration
-- `/google-agents-cli-observability` — Cloud Trace, logging, BigQuery Analytics, and third-party integrations
 

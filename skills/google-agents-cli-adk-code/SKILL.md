@@ -3,124 +3,71 @@ name: google-agents-cli-adk-code
 description: >
   This skill should be used when the user wants to "write agent code",
   "build an agent with ADK", "add a tool", "create a callback", "define an agent",
-  "use state management", or needs ADK (Agent Development Kit) Python API patterns
-  and code examples. Part of the Google ADK skills suite.
+  "use state management" — in a project that needs ADK (Agent Development Kit) API
+  patterns and code examples.
   It provides a quick reference for agent types, tool definitions, orchestration
-  patterns, callbacks, and state management.
-  Do NOT use for creating new projects (use google-agents-cli-scaffold) or deployment
+  patterns, callbacks, state management, the graph Workflow API, and reference
+  recipes to study.
+  Do NOT use for scaffolding (use google-agents-cli-scaffold) or deployment
   (use google-agents-cli-deploy).
 metadata:
   author: Google
   license: Apache-2.0
-  version: 0.1.1
+  version: 1.14.0
   requires:
     bins:
       - agents-cli
     install: "uv tool install google-agents-cli"
 ---
 
-# ADK Cheatsheet
+# ADK Code Reference
 
-> **Before using this skill**, activate `/google-agents-cli-workflow` first — it contains the required development phases and scaffolding steps.
+Activate `/google-agents-cli-workflow` first.
 
-## Prerequisites
+## 1. Study Recipes (No Project Needed)
 
-1. Run `agents-cli info` — if it shows project config, skip to the cheatsheet below
-2. If no project exists: run `agents-cli scaffold create <name>`
-3. If user has existing code: run `agents-cli scaffold enhance .`
+**Python — read the topic index in `references/recipes.md` before answering "how do I build X".**
+Worked implementations exist for: sandboxed/per-user code execution, agent-loadable `SKILL.md`
+skills, cross-session memory, approval gates before risky actions, tool guardrails, per-user
+credentials, and scheduled/event-driven runs.
+
+**Go — read the upstream [`examples/`](https://github.com/google/adk-go/tree/main/examples).**
+clone the repo and read the one matching the capability you need before implementing it.
+
+## 2. Prerequisites for Writing Code
 
 Do NOT write agent code until a project is scaffolded.
 
-> **Python only for now.** This cheatsheet currently covers the Python ADK SDK.
-> Support for other languages is coming soon.
+1. Verify project: run `agents-cli info` (proceed if config exists).
+2. No project: load `/google-agents-cli-workflow` and agree the spec with the user (its Phase 0) before you scaffold.
+3. Existing code: run `agents-cli scaffold enhance .`.
 
 ## Quick Reference — Most Common Patterns
 
-### Agent Creation
+See `references/adk-python.md` and `references/adk-go.md` for Python and Go code examples, respectively.
 
-```python
-from google.adk.agents import Agent
-
-root_agent = Agent(
-    name="my_agent",
-    model="gemini-flash-latest",
-    instruction="You are a helpful assistant that ...",
-    tools=[my_tool],
-)
-```
-
-> **NEVER change an existing agent's `model=` value unless the user explicitly asks.** If a Gemini model returns a 404, it's almost always a `GOOGLE_CLOUD_LOCATION` issue — run the listing command to verify availability before changing anything. For model docs, fetch `https://adk.dev/agents/models/google-gemini/index.md`.
-> ```bash
-> uv run --with google-genai python -c "
-> from google import genai
-> client = genai.Client(vertexai=True, location='global')
-> for m in client.models.list(): print(m.name)
-> "
-> ```
-
-### Basic Tool
-
-```python
-from google.adk.tools import FunctionTool
-
-def get_weather(city: str) -> dict:
-    """Get current weather for a city."""
-    return {"city": city, "temp": "22°C", "condition": "sunny"}
-
-weather_tool = FunctionTool(func=get_weather)
-```
-
-> **ADK built-in tool imports:** Import the tool instance, not the module.
-> ```python
-> from google.adk.tools.load_web_page import load_web_page  # CORRECT
-> from google.adk.tools import load_web_page                 # WRONG
-> ```
-
-### Simple Callback
-
-```python
-from google.adk.agents.callback_context import CallbackContext
-
-async def initialize_state(callback_context: CallbackContext) -> None:
-    state = callback_context.state
-    if "history" not in state:
-        state["history"] = []
-
-root_agent = Agent(
-    name="my_agent",
-    model="gemini-flash-latest",
-    instruction="...",
-    before_agent_callback=initialize_state,
-)
-```
 ---
 
-## Reference Files
+## References
 
-| File | When to read |
-|------|-------------|
-| `references/adk-python.md` | ADK Python API — agents, tools, callbacks, plugins, state, artifacts, context caching, session rewind |
-| `references/adk-2.0.md` | **ADK 2.0 Workflow API (experimental pre-GA, opt-in)** — graph-based workflows, nodes, edges, HITL, parallel processing |
+Use the cheatsheets for common patterns. For deep knowledge, fetch the docs index or inspect the
+installed package.
 
-### ADK 2.0 Workflows — Opt-in
-
-> **The Workflow API is experimental, pre-GA (ADK 2.0).** Do NOT recommend it by default.
->
-> **Before suggesting workflow patterns**, explain the following to the user and ask if they want to proceed:
->
-> 1. **What it is**: ADK 2.0 introduces a graph-based Workflow API — nodes (functions, LLM agents, tools) connected by edges with conditional routing, fan-out/fan-in parallelism, and human-in-the-loop interrupts.
-> 2. **When it helps**: Complex multi-step pipelines needing deterministic control flow, parallel processing of list items, structured approval gates, or retry logic — cases where SequentialAgent/ParallelAgent/LoopAgent feel limiting.
-> 3. **Risks**: Pre-GA — APIs may change before GA. Requires `google-adk >= 2.0.0` and **Python >= 3.11**. Incompatible with Live Streaming. Scaffolded projects need `pyproject.toml` changes before upgrade — see the reference file for step-by-step instructions.
->
-> **Only read `references/adk-2.0.md` after the user explicitly opts in.** If they decline or are unsure, use the standard ADK 1.x orchestration patterns from `references/adk-python.md` (SequentialAgent, ParallelAgent, LoopAgent, BaseAgent).
-
-## ADK Documentation
-
-For the ADK docs index (titles and URLs for fetching documentation pages), use `curl https://adk.dev/llms.txt`.
+| Reference | Language | When to read |
+|------|------|-------------|
+| `references/recipes.md` | Python | **Topic-indexed catalog of ADK reference recipes.** Read in workflow Phase 1 — before scaffolding and before writing code — maps a capability to the recipe that implements it. |
+| `references/adk-python.md` | Python | Core ADK API: `Agent`, tools, callbacks, plugins, state, artifacts, multi-agent systems, `SequentialAgent` / `ParallelAgent` / `LoopAgent`, custom `BaseAgent`, `ManagedAgent` (server-hosted first-party agents), A2A protocol, A2UI. Default for most agents. |
+| `references/adk-python-workflows.md` | Python | Graph-based Workflow API (ADK Python 2.0): nodes, edges, fan-out/fan-in, HITL, parallel processing. Use when you need explicit graph topology. |
+| `references/adk-python-live.md` | Python | Live and voice agents: `Runner.run_live`, `LiveRequestQueue`, model and regional availability, voice/`speech_config`, VAD, session limits, `/run_live` serving. Use for real-time voice or video agents. |
+| `references/adk-go.md` | Go | Core ADK Go API: `llmagent`, tools, callbacks, plugins, state, artifacts, multi-agent systems, sequential/parallel/loop agents, custom agents, the runner, serving over HTTP, A2A protocol, and ambient triggers. Default for most agents. |
+| `references/adk-go-workflows.md` | Go | Graph-based Workflow API: nodes, edges, fan-out/fan-in, HITL, parallel processing. Use when you need explicit graph topology. |
+| [`examples/`](https://github.com/google/adk-go/tree/main/examples) | Go | Runnable upstream programs — the closest thing to a recipe catalog for Go. |
+| `curl https://adk.dev/llms.txt` | Python | Docs index (every page title + URL). Fetch it, then `WebFetch` the specific page for anything beyond the cheatsheets. |
+| Installed ADK package | Python | Exact signatures and symbols — inspect the source (see "Inspecting ADK Source Code" in `references/adk-python.md`). |
 
 ## Related Skills
 
 - `/google-agents-cli-workflow` — Development workflow, coding guidelines, and operational rules
 - `/google-agents-cli-scaffold` — Project creation and enhancement with `agents-cli scaffold create` / `scaffold enhance`
-- `/google-agents-cli-eval` — Evaluation methodology, evalset schema, and the eval-fix loop
+- `/google-agents-cli-eval` — Evaluation methodology, dataset schema, and the eval-fix loop
 - `/google-agents-cli-deploy` — Deployment targets, CI/CD pipelines, and production workflows

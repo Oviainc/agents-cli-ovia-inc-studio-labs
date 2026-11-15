@@ -1,8 +1,8 @@
 # BigQuery Agent Analytics Plugin
 
-> **Opt-in.** Enable with `--bq-analytics` at scaffold time, or add manually to `app/agent.py`.
+> **ADK Python and Claude template projects. Opt-in.** Enable with `--bq-analytics` at scaffold time, or add manually to `app/agent.py` (ADK). Claude projects write the same `agent_events` table and views from `app/app_utils/bq_analytics/`, without ADK-only events (state, human-in-the-loop, transfer); see the project's `agents-cli-claude` skill.
 
-An optional plugin that logs structured agent events directly to BigQuery via the Storage Write API. Enables:
+An optional ADK plugin that logs structured agent events directly to BigQuery via the Storage Write API. Enables:
 
 - **Conversational analytics** — session flows, user interaction patterns
 - **LLM-as-judge evals** — structured data for evaluation pipelines
@@ -13,8 +13,8 @@ An optional plugin that logs structured agent events directly to BigQuery via th
 
 | Method | How |
 |--------|-----|
-| **At scaffold time** | `agents-cli scaffold create <project-name> --bq-analytics` |
-| **Post-scaffold** | Add the plugin manually to `app/agent.py` (see ADK docs) |
+| **At scaffold time** | `agents-cli scaffold create <project-name> --agent adk_python --deployment-target <target> --bq-analytics` |
+| **Post-scaffold** | Add the plugin manually to `app/agent.py` (see [ADK docs](https://adk.dev/integrations/bigquery-agent-analytics/index.md)) |
 
 Infrastructure (BigQuery dataset, GCS offloading) is provisioned automatically by Terraform when enabled at scaffold time.
 
