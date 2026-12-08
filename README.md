@@ -2,7 +2,7 @@
 
 ![Ovia Inc — Architecture diagram from the upstream agents-cli project, showing the Google Cloud agent stack the CLI builds on](docs/src/assets/architecture.png)
 
-We maintain this fork of [google/agents-cli](https://github.com/google/agents-cli), the CLI and skills that turn a coding assistant into an expert at creating, evaluating, and deploying AI agents on Google Cloud. Upstream credit: Google. Licence: Apache-2.0 — see the `LICENSE` file in this repository, preserved as found.
+We maintain this fork of [google/agents-cli](https://github.com/google/agents-cli), the CLI and skills that turn a coding assistant into an expert at creating, evaluating, and deploying AI agents on Google Cloud. Upstream credit: Google. Licence: Apache-2.0, see the `LICENSE` file in this repository, preserved as found.
 
 **Our main site:** https://oviainc.github.io/ai-services/
 
@@ -10,20 +10,20 @@ We maintain this fork of [google/agents-cli](https://github.com/google/agents-cl
 
 ## What this is
 
-`agents-cli` gives a coding agent the commands and skills to build, scale, govern, and optimize agents on the Gemini Enterprise Agent Platform, working with the Agent Development Kit (ADK). The snapshot held in this fork carries seven skills — workflow, ADK code, scaffold, eval, deploy, publish, and observability — and commands that cover the full lifecycle: `setup`, `scaffold`, `eval run`, `deploy`, and `publish gemini-enterprise`, plus infrastructure and data-ingestion commands for retrieval projects. Local development can run with an AI Studio key; deployment and cloud features need a Google Cloud project. Prerequisites, install steps, the full command table, and the FAQ are in the upstream README below.
+`agents-cli` gives a coding agent the commands and skills to build, scale, govern, and optimize agents on the Gemini Enterprise Agent Platform, working with the Agent Development Kit (ADK). The snapshot held in this fork carries seven skills, workflow, ADK code, scaffold, eval, deploy, publish, and observability, and commands that cover the full lifecycle: `setup`, `scaffold`, `eval run`, `deploy`, and `publish gemini-enterprise`, plus infrastructure and data-ingestion commands for retrieval projects. Local development can run with an AI Studio key; deployment and cloud features need a Google Cloud project. Prerequisites, install steps, the full command table, and the FAQ are in the upstream README below.
 
 ## Story
 
 Google created agents-cli as a tool for coding agents rather than as a coding agent: a distribution of skills and commands that teach an assistant the ADK way of scaffolding, evaluating, deploying, and observing agents on Google Cloud. The upstream project opened in April 2026, and we forked the project into the Oviainc collection on April 27, 2026, at a snapshot whose latest upstream commit is dated April 22, 2026.
 
-The fork sits in our collection as part of the agent-harness group we evaluate side by side — alongside harnesses for parallel coding agents, always-on coworkers, and long-running autonomous work. What we evaluate here is the lifecycle discipline: how the scaffold skill structures a new agent project, how the eval skill scores agents with metrics, evalsets, and trajectory scoring before deployment counts as done, how the deploy and publish skills carry an agent onto managed Google Cloud targets, and how the observability skill closes the loop with traces and logging.
+The fork sits in our collection as part of the agent-harness group we evaluate side by side, alongside harnesses for parallel coding agents, always-on coworkers, and long-running autonomous work. What we evaluate here is the lifecycle discipline: how the scaffold skill structures a new agent project, how the eval skill scores agents with metrics, evalsets, and trajectory scoring before deployment counts as done, how the deploy and publish skills carry an agent onto managed Google Cloud targets, and how the observability skill closes the loop with traces and logging.
 
 Where the project fits our work:
 
-- **AI agents** — this is the core fit. Agent services need a repeatable path from a first prototype to a deployed, governed agent, and agents-cli is a complete, opinionated version of that path built by the platform vendor.
-- **Context engineering** — the skills are context packages in the purest sense: curated instructions, API knowledge, and workflow rules, loaded into a coding agent at the moment of need. Studying how upstream packages that knowledge sharpens how we package context for agent work of our own.
-- **Business intelligence and data** — the datastore and data-ingestion commands, and the evaluation datasets behind the eval skill, tie agent quality to data quality, which is where agent projects and data projects meet.
-- **Virtual production** — the fit here is discipline rather than subject matter: staged pipelines, evaluation gates before release, and observability after release are the same habits production work runs on, applied to agents.
+- **AI agents**, this is the core fit. Agent services need a repeatable path from a first prototype to a deployed, governed agent, and agents-cli is a complete, opinionated version of that path built by the platform vendor.
+- **Context engineering**, the skills are context packages in the purest sense: curated instructions, API knowledge, and workflow rules, loaded into a coding agent at the moment of need. Studying how upstream packages that knowledge sharpens how we package context for agent work of our own.
+- **Business intelligence and data**, the datastore and data-ingestion commands, and the evaluation datasets behind the eval skill, tie agent quality to data quality, which is where agent projects and data projects meet.
+- **Virtual production**, the fit here is discipline rather than subject matter: staged pipelines, evaluation gates before release, and observability after release are the same habits production work runs on, applied to agents.
 
 ## Modifications by Ovia Inc
 
@@ -31,27 +31,27 @@ Documentation only. Upstream code and content are unchanged from the fork point,
 
 ## Sync status
 
-This fork carries documentation commits of our own on top of the April 2026 snapshot, and upstream has moved on since the fork point — new commands, a fuller eval toolset, and updated documentation. No sync has been applied on this pass: an upstream merge would rewrite the README and the command surface together, and that decision deserves a deliberate review rather than an automatic merge. The upstream README below is the fork-point version, preserved as received.
+This fork carries documentation commits of our own on top of the April 2026 snapshot, and upstream has moved on since the fork point, new commands, a fuller eval toolset, and updated documentation. No sync has been applied on this pass: an upstream merge would rewrite the README and the command surface together, and that decision deserves a deliberate review rather than an automatic merge. The upstream README below is the fork-point version, preserved as received.
 
 ## Related repositories
 
-- [ai-services](https://github.com/Oviainc/ai-services) — our flagship site: AI agents, machine learning in production, and AI products for business
-- [OpenDots-Ovia-Inc](https://github.com/Oviainc/OpenDots-Ovia-Inc) — always-on AI coworkers across text, calls, and chat
-- [orca-ovia-inc](https://github.com/Oviainc/orca-ovia-inc) — a development environment for fleets of parallel coding agents
-- [ZCode-ovia-inc](https://github.com/Oviainc/ZCode-ovia-inc) — a coding agent harness in the same evaluation group
-- [hermes-agent-ovia-inc](https://github.com/Oviainc/hermes-agent-ovia-inc) — a long-running agent harness evaluated alongside this fork
+- [ai-services](https://github.com/Oviainc/ai-services), our flagship site: AI agents, machine learning in production, and AI products for business
+- [OpenDots-Ovia-Inc](https://github.com/Oviainc/OpenDots-Ovia-Inc), always-on AI coworkers across text, calls, and chat
+- [orca-ovia-inc](https://github.com/Oviainc/orca-ovia-inc), a development environment for fleets of parallel coding agents
+- [ZCode-ovia-inc](https://github.com/Oviainc/ZCode-ovia-inc), a coding agent harness in the same evaluation group
+- [hermes-agent-ovia-inc](https://github.com/Oviainc/hermes-agent-ovia-inc), a long-running agent harness evaluated alongside this fork
 
 ## Working with us
 
-Start from our site: https://oviainc.github.io/ai-services/ — the contact form there is the fastest way to reach us.
+Start from our site: https://oviainc.github.io/ai-services/, the contact form there is the fastest way to reach us.
 
 ## Licence
 
-Apache License 2.0 (Apache-2.0) — see the `LICENSE` file in this repository. The licence is preserved as found, and upstream copyright and credit remain with Google and the upstream contributors.
+Apache License 2.0 (Apache-2.0), see the `LICENSE` file in this repository. The licence is preserved as found, and upstream copyright and credit remain with Google and the upstream contributors.
 
 ---
 
-Ovia Inc — Artificial Intelligence & Context Engineering. Based in Canada, working wherever the work is.
+Ovia Inc, Artificial Intelligence & Context Engineering. Based in Canada, working wherever the work is.
 
 ---
 
@@ -76,7 +76,7 @@ Ovia Inc — Artificial Intelligence & Context Engineering. Based in Canada, wor
 
 Turn your favorite coding assistant into an expert at building and deploying agents on Google Cloud.
 
-**Agents CLI in Gemini platform** (`agents-cli`) gives your coding agent the skills and commands to build, scale, govern, and optimize enterprise-grade agents — so you don't have to learn every CLI and service yourself.
+**Agents CLI in Gemini platform** (`agents-cli`) gives your coding agent the skills and commands to build, scale, govern, and optimize enterprise-grade agents, so you don't have to learn every CLI and service yourself.
 
 **Works seamlessly with:**
 [Antigravity CLI](https://antigravity.google/) &nbsp;•&nbsp; [Claude Code](https://docs.anthropic.com/en/docs/claude-code) &nbsp;•&nbsp; [Codex](https://github.com/openai/codex) &nbsp;•&nbsp; *and any other coding agent.*
@@ -106,7 +106,7 @@ Launch [Antigravity CLI](https://antigravity.google/), [Claude Code](https://doc
 
 ### 3. Build your first agent
 
-Ask your coding agent to build something — e.g. *"Use agents-cli to build a caveman-style agent that compresses verbose text into terse, technical grunts"*
+Ask your coding agent to build something, e.g. *"Use agents-cli to build a caveman-style agent that compresses verbose text into terse, technical grunts"*
 
 See the [full tutorial](https://google.github.io/agents-cli/guide/quickstart-tutorial/) for a step-by-step walkthrough.
 
@@ -119,12 +119,12 @@ See the [full tutorial](https://google.github.io/agents-cli/guide/quickstart-tut
 | Skill | What your coding agent learns |
 |-------|-------------------------------|
 | `google-agents-cli-workflow` | Development lifecycle, code preservation rules, model selection |
-| `google-agents-cli-adk-code` | ADK Python API — agents, tools, orchestration, callbacks, state |
-| `google-agents-cli-scaffold` | Project scaffolding — `create`, `enhance`, `upgrade` |
-| `google-agents-cli-eval` | Evaluation methodology — metrics, datasets, LLM-as-judge, adaptive rubrics |
-| `google-agents-cli-deploy` | Deployment — [Agent Runtime in Gemini platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale), [Cloud Run](https://cloud.google.com/run), [GKE](https://cloud.google.com/kubernetes-engine), CI/CD, secrets |
+| `google-agents-cli-adk-code` | ADK Python API, agents, tools, orchestration, callbacks, state |
+| `google-agents-cli-scaffold` | Project scaffolding, `create`, `enhance`, `upgrade` |
+| `google-agents-cli-eval` | Evaluation methodology, metrics, datasets, LLM-as-judge, adaptive rubrics |
+| `google-agents-cli-deploy` | Deployment, [Agent Runtime in Gemini platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale), [Cloud Run](https://cloud.google.com/run), [GKE](https://cloud.google.com/kubernetes-engine), CI/CD, secrets |
 | `google-agents-cli-publish` | Gemini registration |
-| `google-agents-cli-observability` | Observability — Cloud Trace, logging, third-party integrations |
+| `google-agents-cli-observability` | Observability, Cloud Trace, logging, third-party integrations |
 
 ---
 
@@ -200,22 +200,22 @@ No. **`agents-cli` is a tool *for* coding agents, not a coding agent itself.** I
 [ADK](https://adk.dev) is an agent framework. `agents-cli` gives your coding agent the skills and tools to build, evaluate, and deploy ADK agents end-to-end.
 
 **Do I need Google Cloud?**<br>
-For local development (`create`, `run`, `eval`), no — you can use an [AI Studio API key](https://aistudio.google.com/apikey) to run Gemini with [ADK](https://adk.dev) locally. For deployment and cloud features, yes.
+For local development (`create`, `run`, `eval`), no, you can use an [AI Studio API key](https://aistudio.google.com/apikey) to run Gemini with [ADK](https://adk.dev) locally. For deployment and cloud features, yes.
 
 **Can I use this with an existing agent project?**<br>
 Yes. `agents-cli scaffold enhance` adds deployment and CI/CD to existing projects.
 
 **Can I use `agents-cli` without a coding agent?**<br>
-Yes. The CLI works standalone — you can run `agents-cli scaffold`, `eval`, `deploy`, and every other command directly from your terminal. The skills just make it easier for coding agents to do it for you.
+Yes. The CLI works standalone, you can run `agents-cli scaffold`, `eval`, `deploy`, and every other command directly from your terminal. The skills just make it easier for coding agents to do it for you.
 
 **How can I extend `agents-cli` with other skills?**<br>
 `agents-cli` skills cover the agent-building lifecycle (scaffold, ADK code patterns, evals, deploy, publish, observability). For adjacent concerns, you could install another skill suite alongside. For example, [agent-skills](https://github.com/addyosmani/agent-skills) covers general software-engineering workflows (ideation, spec gates, planning, code review), and [google/skills](https://github.com/google/skills) covers Google Cloud foundations (BigQuery, Cloud Run, Firebase, GKE). [genai-factory](https://github.com/GoogleCloudPlatform/genai-factory) has Terraform blueprints for enterprise GenAI infrastructure and ships as an extension: `agents-cli extension add GoogleCloudPlatform/genai-factory`.
 
 ## Feedback
 
-We value your input — it helps us improve `agents-cli` for the community.
+We value your input, it helps us improve `agents-cli` for the community.
 
-- **Bugs & feature requests:** [open an issue](https://github.com/google/agents-cli/issues/new) — 👍 the ones you want prioritized
+- **Bugs & feature requests:** [open an issue](https://github.com/google/agents-cli/issues/new), 👍 the ones you want prioritized
 - **Share what you built:** we'd love to hear about your projects! Reach out at <a href="mailto:agents-cli@google.com">agents-cli@google.com</a> to share your agent or provide feedback
 
 ## Contributing
@@ -234,7 +234,7 @@ Credentials (`logName=projects/<project>/logs/agents-cli`), where you can query
 it in Cloud Logging. It records only the metadata such as command name
 (e.g. `deploy`, `scaffold.create`), exit code, error class, duration (measured
 from command dispatch to exit, so it excludes CLI startup), CLI/Python versions,
-and OS — never file contents, arguments, or other input. Commands added by
+and OS, never file contents, arguments, or other input. Commands added by
 extensions are recorded without their names. A command an extension serves is
 marked as such, and the extension is named only if it was installed from a
 repository in the `google` GitHub organization.
